@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Budget Template</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #10B981;
+        }
+        
+        .header h1 {
+            color: #1f2937;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #6b7280;
+            font-size: 1.1em;
+        }
+        
+        .income-section, .expenses-section, .summary-section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 1.8em;
+            color: #1f2937;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 30px;
+            background: #10B981;
+            border-radius: 2px;
+        }
+        
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: center;
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group:hover {
+            background: #f3f4f6;
+            transform: translateX(5px);
+        }
+        
+        .input-group label {
+            color: #374151;
+            font-weight: 500;
+            font-size: 1.1em;
+        }
+        
+        .input-group input {
+            width: 150px;
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #10B981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+        
+        .category-header {
+            font-size: 1.3em;
+            color: #059669;
+            margin: 25px 0 15px 0;
+            font-weight: 600;
+        }
+        
+        .summary-section {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            padding: 30px;
+            border-radius: 15px;
+            color: white;
+        }
+        
+        .summary-section .section-title {
+            color: white;
+        }
+        
+        .summary-section .section-title::before {
+            background: white;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .summary-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .summary-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+        
+        .summary-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        
+        .summary-value.negative {
+            color: #fca5a5;
+        }
+        
+        .summary-value.positive {
+            color: #86efac;
+        }
+        
+        .budget-bar {
+            margin-top: 25px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            height: 40px;
+        }
+        
+        .budget-fill {
+            height: 100%;
+            background: white;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #059669;
+        }
+        
+        .tips-section {
+            background: #fef3c7;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            border-left: 5px solid #f59e0b;
+        }
+        
+        .tips-section h3 {
+            color: #92400e;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .tips-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .tips-section li {
+            color: #78350f;
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .tips-section li::before {
+            content: '💡';
+            position: absolute;
+            left: 0;
+        }
+        
+        .print-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #10B981;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+        }
+        
+        .print-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+            }
+            .print-btn {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+            .input-group input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Monthly Budget Planner</h1>
+            <p>Take control of your finances with this simple budget tracker</p>
+        </div>
+        
+        <!-- INCOME SECTION -->
+        <div class="income-section">
+            <h2 class="section-title">Income</h2>
+            
+            <div class="input-group">
+                <label>Salary/Wages (after tax)</label>
+                <input type="number" id="salary" placeholder="$0" oninput="calculate()">
+            </div>
+            
+            <div class="input-group">
+                <label>Side Hustle Income</label>
+                <input type="number" id="sideHustle" placeholder="$0" oninput="calculate()">
+            </div>
+            
+            <div class="input-group">
+                <label>Freelance Income</label>
+                <input type="number" id="freelance" placeholder="$0" oninput="calculate()">
+            </div>
+            
+            <div class="input-group">
+                <label>Other Income</label>
+                <input type="number" id="otherIncome" placeholder="$0" oninput="calculate()">
+            </div>
+        </div>
+        
+        <!-- EXPENSES SECTION -->
+        <div class="expenses-section">
+            <h2 class="section-title">Expenses</h2>
+            
+            <h3 class="category-header">🏠 Housing (Needs)</h3>
+            <div class="input-group">
+                <label>Rent/Mortgage</label>
+                <input type="number" id="rent" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Utilities (Electric, Water, Gas)</label>
+                <input type="number" id="utilities" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Internet/Phone</label>
+                <input type="number" id="internet" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Home Insurance</label>
+                <input type="number" id="homeInsurance" placeholder="$0" oninput="calculate()">
+            </div>
+            
+            <h3 class="category-header">🚗 Transportation (Needs)</h3>
+            <div class="input-group">
+                <label>Car Payment</label>
+                <input type="number" id="carPayment" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Gas/Fuel</label>
+                <input type="number" id="gas" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Car Insurance</label>
+                <input type="number" id="carInsurance" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Public Transportation</label>
+                <input type="number" id="publicTransport" placeholder="$0" oninput="calculate()">
+            </div>
+            
+            <h3 class="category-header">🍕 Food (Needs + Wants)</h3>
+            <div class="input-group">
+                <label>Groceries</label>
+                <input type="number" id="groceries" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Dining Out/Takeout</label>
+                <input type="number" id="diningOut" placeholder="$0" oninput="calculate()">
+            </div>
+            
+            <h3 class="category-header">💳 Debt Payments</h3>
+            <div class="input-group">
+                <label>Credit Card Payments</label>
+                <input type="number" id="creditCard" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Student Loans</label>
+                <input type="number" id="studentLoans" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Personal Loans</label>
+                <input type="number" id="personalLoans" placeholder="$0" oninput="calculate()">
+            </div>
+            
+            <h3 class="category-header">❤️ Health & Personal</h3>
+            <div class="input-group">
+                <label>Health Insurance</label>
+                <input type="number" id="healthInsurance" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Medical/Prescriptions</label>
+                <input type="number" id="medical" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Gym Membership</label>
+                <input type="number" id="gym" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Personal Care (Hair, etc.)</label>
+                <input type="number" id="personalCare" placeholder="$0" oninput="calculate()">
+            </div>
+            
+            <h3 class="category-header">🎬 Entertainment (Wants)</h3>
+            <div class="input-group">
+                <label>Streaming Services</label>
+                <input type="number" id="streaming" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Hobbies/Entertainment</label>
+                <input type="number" id="hobbies" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Shopping/Clothes</label>
+                <input type="number" id="shopping" placeholder="$0" oninput="calculate()">
+            </div>
+            
+            <h3 class="category-header">💰 Savings & Investments</h3>
+            <div class="input-group">
+                <label>Emergency Fund</label>
+                <input type="number" id="emergency" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Retirement (401k/IRA)</label>
+                <input type="number" id="retirement" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Other Savings/Investments</label>
+                <input type="number" id="savings" placeholder="$0" oninput="calculate()">
+            </div>
+            
+            <h3 class="category-header">📱 Other Expenses</h3>
+            <div class="input-group">
+                <label>Pets</label>
+                <input type="number" id="pets" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Childcare</label>
+                <input type="number" id="childcare" placeholder="$0" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Miscellaneous</label>
+                <input type="number" id="misc" placeholder="$0" oninput="calculate()">
+            </div>
+        </div>
+        
+        <!-- SUMMARY SECTION -->
+        <div class="summary-section">
+            <h2 class="section-title">Your Budget Summary</h2>
+            
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-label">Total Income</div>
+                    <div class="summary-value" id="totalIncome">$0</div>
+                </div>
+                
+                <div class="summary-item">
+                    <div class="summary-label">Total Expenses</div>
+                    <div class="summary-value" id="totalExpenses">$0</div>
+                </div>
+                
+                <div class="summary-item">
+                    <div class="summary-label">Remaining</div>
+                    <div class="summary-value" id="remaining">$0</div>
+                </div>
+            </div>
+            
+            <div class="budget-bar">
+                <div class="budget-fill" id="budgetBar">0%</div>
+            </div>
+        </div>
+        
+        <!-- TIPS SECTION -->
+        <div class="tips-section">
+            <h3>💡 Budget Tips for Success</h3>
+            <ul>
+                <li><strong>50/30/20 Rule:</strong> Aim for 50% needs, 30% wants, 20% savings</li>
+                <li><strong>Emergency Fund:</strong> Build 3-6 months of expenses for peace of mind</li>
+                <li><strong>Track Everything:</strong> Small expenses add up! Track every dollar for a month</li>
+                <li><strong>Automate Savings:</strong> Set up automatic transfers to savings on payday</li>
+                <li><strong>Review Monthly:</strong> Check your budget every month and adjust as needed</li>
+                <li><strong>Cut the Fat:</strong> Look for subscriptions you don't use and cancel them</li>
+            </ul>
+        </div>
+        
+        <button class="print-btn" onclick="window.print()">📄 Print or Save as PDF</button>
+    </div>
+    
+    <script>
+        function calculate() {
+            // Income
+            const salary = parseFloat(document.getElementById('salary').value) || 0;
+            const sideHustle = parseFloat(document.getElementById('sideHustle').value) || 0;
+            const freelance = parseFloat(document.getElementById('freelance').value) || 0;
+            const otherIncome = parseFloat(document.getElementById('otherIncome').value) || 0;
+            
+            const totalIncome = salary + sideHustle + freelance + otherIncome;
+            
+            // Expenses
+            const rent = parseFloat(document.getElementById('rent').value) || 0;
+            const utilities = parseFloat(document.getElementById('utilities').value) || 0;
+            const internet = parseFloat(document.getElementById('internet').value) || 0;
+            const homeInsurance = parseFloat(document.getElementById('homeInsurance').value) || 0;
+            const carPayment = parseFloat(document.getElementById('carPayment').value) || 0;
+            const gas = parseFloat(document.getElementById('gas').value) || 0;
+            const carInsurance = parseFloat(document.getElementById('carInsurance').value) || 0;
+            const publicTransport = parseFloat(document.getElementById('publicTransport').value) || 0;
+            const groceries = parseFloat(document.getElementById('groceries').value) || 0;
+            const diningOut = parseFloat(document.getElementById('diningOut').value) || 0;
+            const creditCard = parseFloat(document.getElementById('creditCard').value) || 0;
+            const studentLoans = parseFloat(document.getElementById('studentLoans').value) || 0;
+            const personalLoans = parseFloat(document.getElementById('personalLoans').value) || 0;
+            const healthInsurance = parseFloat(document.getElementById('healthInsurance').value) || 0;
+            const medical = parseFloat(document.getElementById('medical').value) || 0;
+            const gym = parseFloat(document.getElementById('gym').value) || 0;
+            const personalCare = parseFloat(document.getElementById('personalCare').value) || 0;
+            const streaming = parseFloat(document.getElementById('streaming').value) || 0;
+            const hobbies = parseFloat(document.getElementById('hobbies').value) || 0;
+            const shopping = parseFloat(document.getElementById('shopping').value) || 0;
+            const emergency = parseFloat(document.getElementById('emergency').value) || 0;
+            const retirement = parseFloat(document.getElementById('retirement').value) || 0;
+            const savings = parseFloat(document.getElementById('savings').value) || 0;
+            const pets = parseFloat(document.getElementById('pets').value) || 0;
+            const childcare = parseFloat(document.getElementById('childcare').value) || 0;
+            const misc = parseFloat(document.getElementById('misc').value) || 0;
+            
+            const totalExpenses = rent + utilities + internet + homeInsurance + carPayment + gas + 
+                                 carInsurance + publicTransport + groceries + diningOut + creditCard + 
+                                 studentLoans + personalLoans + healthInsurance + medical + gym + 
+                                 personalCare + streaming + hobbies + shopping + emergency + 
+                                 retirement + savings + pets + childcare + misc;
+            
+            const remaining = totalIncome - totalExpenses;
+            const percentUsed = totalIncome > 0 ? (totalExpenses / totalIncome) * 100 : 0;
+            
+            // Update display
+            document.getElementById('totalIncome').textContent = '$' + totalIncome.toFixed(2);
+            document.getElementById('totalExpenses').textContent = '$' + totalExpenses.toFixed(2);
+            document.getElementById('remaining').textContent = '$' + remaining.toFixed(2);
+            
+            // Color code remaining
+            const remainingEl = document.getElementById('remaining');
+            remainingEl.className = 'summary-value ' + (remaining >= 0 ? 'positive' : 'negative');
+            
+            // Update budget bar
+            const budgetBar = document.getElementById('budgetBar');
+            budgetBar.style.width = Math.min(percentUsed, 100) + '%';
+            budgetBar.textContent = percentUsed.toFixed(0) + '%';
+            
+            if (percentUsed > 100) {
+                budgetBar.style.background = '#fca5a5';
+                budgetBar.style.color = '#991b1b';
+            } else if (percentUsed > 90) {
+                budgetBar.style.background = '#fde047';
+                budgetBar.style.color = '#854d0e';
+            } else {
+                budgetBar.style.background = 'white';
+                budgetBar.style.color = '#059669';
+            }
+        }
+        
+        // Initialize
+        calculate();
+    </script>
+</body>
+</html>
